@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form class="search-form" method="get">
+  <input type="text" name="username" placeholder="Enter a GitHub username (e.g. torvalds)" value="{{ username }}" required>
+  <button class="btn" type="submit">Analyze</button>
+</form>
+
+{% if error %}
+  <p class="error">{{ error }}</p>
+{% endif %}
+
+{% if stats %}
+  {% set p = stats.profile %}
+  <div class="profile-header">
+    <img class="avatar" src="{{ p.avatar_url }}" alt="{{ p.login }}">
+    <div>
+      <h2>{{ p.name or p.login }} <span class="muted">@{{ p.login }}</span></h2>
+      {% if p.bio %}<p class="muted">{{ p.bio }}</p>{% endif %}
+      <p class="muted">
+        {% if p.location %}📍 {{ p.location }}{% endif %}
+        {% if p.company %} · 🏢 {{ p.company }}{% endif %}
+        · Joined {{ p.created_at[:10] }} ({{ stats.account_age_years }} yrs)
+      </p>
+      <p><a class="btn btn-ghost" href="{{ p.html_url }}" target="_blank" rel="noopener">View on GitHub →</a></p>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><span class="stat-num">{{ stats.repo_count }}</span><span class="stat-label">Public Repos</span></div>
+    <div class="stat-card"><span class="stat-num">{{ p.followers }}</span><span class="stat-label">Followers</span></div>
+    <div class="stat-card"><span class="stat-num">{{ p.following }}</span><span class="stat-label">Following</span></div>
+    <div class="stat-card"><span class="stat-num">{{ stats.total_stars }}</span><span class="stat-label">Total Stars</span></div>
+    <div class="stat-card"><span class="stat-num">{{ stats.total_forks }}</span><span class="stat-label">Total Forks</span></div>
+  </div>
+
+  {% if stats.language_breakdown %}
+    <h3>Top Languages</h3>
+    <div class="lang-bars">
+      {% for lang in stats.language_breakdown %}
+        <div class="lang-row">
+          <span class="lang-name">{{ lang.name }}</span>
+          <div class="lang-bar-track"><div class="lang-bar-fill" style="width: {{ lang.pct }}%;"></div></div>
+          <span class="lang-pct">{{ lang.pct }}% ({{ lang.count }})</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if stats.top_repos %}
+    <h3>Top Repositories by Stars</h3>
+    <div class="grid">
+      {% for r in stats.top_repos %}
+        <a class="card" href="{{ r.html_url }}" target="_blank" rel="noopener">
+          <h4>{{ r.name }}</h4>
+          <p class="muted">{{ r.description or 'No description' }}</p>
+          <div class="repo-meta">
+            {% if r.language %}<span class="tag">{{ r.language }}</span>{% endif %}
+            <span class="tag">⭐ {{ r.stargazers_count }}</span>
+            <span class="tag">🍴 {{ r.forks_count }}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% elif not error %}
+  <p class="empty">Enter a GitHub username above to see repo stats, top languages, and most-starred projects.</p>
+{% endif %}
+
+{% endblock %}
